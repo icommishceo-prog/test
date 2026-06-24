@@ -10,8 +10,10 @@ import {
 } from 'react-native';
 import CodeEditor from '../components/CodeEditor';
 import { DEFAULT_LANGUAGE, Language, LANGUAGES } from '../languages';
+import { isRunnable, RunError, RunResult, runCode } from '../services/runService';
 import { colors } from '../theme';
 import AssistantModal from './AssistantModal';
+import OutputModal from './OutputModal';
 import SettingsModal from './SettingsModal';
 
 export default function EditorScreen() {
@@ -21,12 +23,31 @@ export default function EditorScreen() {
   const [showSettings, setShowSettings] = useState(false);
   const [showLangPicker, setShowLangPicker] = useState(false);
 
+  const [showOutput, setShowOutput] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [runResult, setRunResult] = useState<RunResult | null>(null);
+  const [runError, setRunError] = useState<string | null>(null);
+
   function pickLanguage(next: Language) {
     setShowLangPicker(false);
     // Swap starter code only if the buffer is untouched.
     const pristine = code.trim().length === 0 || code === language.starterCode;
     setLanguage(next);
     if (pristine) setCode(next.starterCode);
+  }
+
+  async function run() {
+    setRunResult(null);
+    setRunError(null);
+    setRunning(true);
+    setShowOutput(true);
+    try {
+      setRunResult(await runCode(language.name, code));
+    } catch (e) {
+      setRunError(e instanceof RunError ? e.message : String(e));
+    } finally {
+      setRunning(false);
+    }
   }
 
   return (
@@ -40,6 +61,15 @@ export default function EditorScreen() {
           >
             <Text style={styles.langText}>{language.name} ▾</Text>
           </TouchableOpacity>
+          {isRunnable(language.name) && (
+            <TouchableOpacity
+              style={styles.runBtn}
+              onPress={run}
+              disabled={running}
+            >
+              <Text style={styles.runText}>{running ? '…' : '▶ Run'}</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity onPress={() => setShowSettings(true)} hitSlop={10}>
             <Text style={styles.gear}>⚙︎</Text>
           </TouchableOpacity>
@@ -98,6 +128,14 @@ export default function EditorScreen() {
         visible={showSettings}
         onClose={() => setShowSettings(false)}
       />
+      <OutputModal
+        visible={showOutput}
+        onClose={() => setShowOutput(false)}
+        running={running}
+        result={runResult}
+        error={runError}
+        language={language.name}
+      />
     </SafeAreaView>
   );
 }
@@ -124,6 +162,14 @@ const styles = StyleSheet.create({
     marginRight: 14,
   },
   langText: { color: colors.textPrimary, fontSize: 13 },
+  runBtn: {
+    backgroundColor: '#1F3D2B',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginRight: 14,
+  },
+  runText: { color: '#5BD17A', fontSize: 13, fontWeight: '600' },
   gear: { color: colors.textPrimary, fontSize: 20 },
   askBtn: {
     position: 'absolute',

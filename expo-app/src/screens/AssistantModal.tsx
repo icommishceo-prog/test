@@ -12,7 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { AiError, ChatMessage, sendMessage } from '../services/aiService';
+import { AiError, ChatMessage, streamMessage } from '../services/aiService';
 import { settingsStore } from '../services/settingsStore';
 import { colors, editorMetrics } from '../theme';
 
@@ -38,23 +38,38 @@ export default function AssistantModal({
     if (text.length === 0 || sending) return;
 
     const next: ChatMessage[] = [...messages, { role: 'user', content: text }];
-    setMessages(next);
+    // Append an empty assistant bubble we'll fill as tokens stream in.
+    setMessages([...next, { role: 'assistant', content: '' }]);
+    const replyIndex = next.length;
     setInput('');
     setSending(true);
 
     try {
       const apiKey = await settingsStore.getApiKey();
-      const reply = await sendMessage({
+      await streamMessage({
         apiKey,
         history: next,
         codeContext: contextSent.current ? undefined : codeContext,
         language: contextSent.current ? undefined : language,
+        onDelta: (chunk) => {
+          setMessages((m) => {
+            const copy = [...m];
+            copy[replyIndex] = {
+              role: 'assistant',
+              content: copy[replyIndex].content + chunk,
+            };
+            return copy;
+          });
+        },
       });
       contextSent.current = true;
-      setMessages((m) => [...m, { role: 'assistant', content: reply }]);
     } catch (e) {
       const msg = e instanceof AiError ? e.message : String(e);
-      setMessages((m) => [...m, { role: 'assistant', content: `⚠️ ${msg}` }]);
+      setMessages((m) => {
+        const copy = [...m];
+        copy[replyIndex] = { role: 'assistant', content: `⚠️ ${msg}` };
+        return copy;
+      });
     } finally {
       setSending(false);
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50);

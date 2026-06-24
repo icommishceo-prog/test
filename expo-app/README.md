@@ -2,14 +2,13 @@
 
 A cross-platform **mobile code editor with an AI assistant**, built with Expo + React Native + TypeScript. Inspired by the "Visual Code" iOS app. Runs on iOS and Android from one codebase.
 
-This is the **Editor + AI assistant** MVP:
+Features:
 
 - ✍️ **Syntax-highlighting editor** — edit code with colors + a line-number gutter (Python, JavaScript, TypeScript, C++, Go, Rust)
-- 🤖 **AI assistant** powered by **Claude Opus 4.8** — explains, refactors, and generates code; your open file is shared as context automatically
+- ▶️ **Run code** — execute your file on a remote runtime (Piston) and see stdout/stderr + exit code in an output panel
+- 🤖 **Streaming AI assistant** powered by **Claude Opus 4.8** — replies stream in token-by-token; explains, refactors, and generates code with your open file shared as context
 - 🔐 **Secure key storage** — your Anthropic API key is kept in the device Keychain/Keystore (`expo-secure-store`)
 - 🌙 Dark, editor-first UI
-
-> Code execution / a terminal isn't in this MVP — see "Next steps". The editor is the foundation; the AI assistant is the headline feature.
 
 ## How the editor works
 
@@ -26,11 +25,13 @@ src/
     SyntaxText.tsx           Regex tokenizer + colored render layer
     CodeEditor.tsx           Transparent-input overlay editor + gutter
   services/
-    aiService.ts             Calls the Claude Messages API
+    aiService.ts             Claude Messages API (streaming via XHR + non-streaming)
+    runService.ts            Remote code execution via the Piston API
     settingsStore.ts         Secure API-key storage
   screens/
-    EditorScreen.tsx         Main screen: header, editor, language picker
-    AssistantModal.tsx       AI chat sheet
+    EditorScreen.tsx         Main screen: header, editor, Run, language picker
+    AssistantModal.tsx       Streaming AI chat sheet
+    OutputModal.tsx          Run output (stdout/stderr/exit code)
     SettingsModal.tsx        API-key entry
 ```
 
@@ -57,10 +58,23 @@ That's it — Expo handles the native build. (No `android/` or `ios/` folders ar
 
 > ⚠️ **Security note.** The app calls the Anthropic API directly, so the key lives on the device. That's fine for a personal build, but **not** for a published app. For production, proxy AI requests through a backend you control and point `ENDPOINT` in `src/services/aiService.ts` at it — that file is isolated so it's a one-line change.
 
+### How "Run" works
+
+`runService` POSTs your file to the public [Piston](https://github.com/engineer-man/piston)
+API (`emkc.org`) — no local toolchain needed. It returns stdout, stderr, and the
+exit code (or a compile error for C++/Go/Rust), shown in `OutputModal`. The public
+endpoint is rate-limited; point `BASE_URL` at a self-hosted Piston for production.
+
+### How streaming works
+
+`streamMessage` sends `stream: true` and parses the Server-Sent Events response.
+React Native's `fetch` doesn't expose `response.body`, so it uses
+`XMLHttpRequest` + `onprogress` to read the growing `responseText` and emits each
+`text_delta` as it arrives.
+
 ## Next steps
 
-- **Run code / terminal** — add a runner (e.g. the [Piston](https://github.com/engineer-man/piston) API) and an output pane
-- **Streaming AI replies** — switch `aiService` to SSE for token-by-token output
+- **stdin support** for the runner + an interactive terminal pane
 - **Rich AI rendering** — render markdown + code blocks (e.g. `react-native-markdown-display`)
 - **"Apply suggestion"** — patch the editor directly from an AI code block
 - **Multi-file projects** + a file browser, persisted with `expo-file-system`
