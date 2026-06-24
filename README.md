@@ -1,5 +1,9 @@
 # Visual Code
 
+> **Two implementations live in this repo.** The current direction is the **React Native / Expo** app in [`expo-app/`](./expo-app) (Editor + AI assistant MVP). This root is an earlier **Flutter** prototype (editor + code runner + AI). Pick one and delete the other once you've decided — they're independent.
+
+---
+
 A cross-platform **mobile code editor & development environment** — write, run, and get AI help on code from your phone. Built with Flutter, inspired by the "Visual Code" iOS app.
 
 <p align="center"><em>Editor · Multi-language runner · Claude-powered AI assistant</em></p>

@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Visual Code",
+    "slug": "visual-code",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0E1116"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.visualcode"
+    },
+    "android": {
+      "package": "com.example.visualcode"
+    },
+    "plugins": ["expo-secure-store"]
+  }
+}

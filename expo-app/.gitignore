@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+dist/
+web-build/
+*.log
+.DS_Store
+
+# Native build artifacts (only present after `expo prebuild`)
+/ios
+/android
+
+# Secrets — never commit API keys
+.env
+*.env
