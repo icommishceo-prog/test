@@ -1,0 +1,32 @@
+name: visual_code
+description: A mobile code editor & development environment — write, run, and get AI help on code from your phone.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+
+  # Networking — used for the code runner (Piston API) and the Claude AI assistant.
+  http: ^1.2.0
+
+  # Code editor with syntax highlighting.
+  code_text_field: ^1.1.0
+  highlight: ^0.7.0
+  flutter_highlight: ^0.7.0
+
+  # Local persistence for files, settings, and the API key.
+  shared_preferences: ^2.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
