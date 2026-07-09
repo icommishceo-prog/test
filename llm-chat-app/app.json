@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "LLM Chat",
+    "slug": "llm-chat-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.llmchat"
+    },
+    "android": {
+      "package": "com.example.llmchat"
+    }
+  }
+}
